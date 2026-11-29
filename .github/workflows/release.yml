@@ -1,0 +1,20 @@
+name: Assemble release
+on:
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble APK and create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat parts/apk.part.* | base64 -d > Pasek-Edge40-v1.0-debug-signed.apk
+          test "$(stat -c%s Pasek-Edge40-v1.0-debug-signed.apk)" -eq 2857412
+          gh release create v1.0 Pasek-Edge40-v1.0-debug-signed.apk \
+            --title "Pasek 1.0" \
+            --notes "Instalator paska powiadomień Pasek 1.0 na Motorola Edge 40. Osobna aplikacja od launchera Pulpit."
